@@ -43,6 +43,14 @@ describe Oxidized::API::WebApp do
       _(body).must_include 'Timeout::Error'
     end
 
+    it 'shows the status when the node has no error' do
+      node = app.settings.nodes.first
+      node.stubs(:err_type).returns(nil)
+      get '/nodes/summary'
+
+      _(last_response.body).must_match(%r{<td title="[^"]*">timeout</td>})
+    end
+
     it 'returns the summary as json' do
       get '/nodes/summary.json'
 

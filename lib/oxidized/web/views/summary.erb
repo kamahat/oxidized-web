@@ -88,7 +88,7 @@
               <td><%== erb :status_icon, locals: { status: n[:last_status] } %></td>
               <td class="time" epoch="<%= n[:last_end].to_i %>"><%= n[:last_end] %></td>
               <td class="time" epoch="<%= n[:last_success].to_i %>"><%= n[:last_success] || 'never' %></td>
-              <td title="<%= n[:err_reason] %>"><%= n[:err_type] %></td>
+              <td title="<%= n[:err_reason] %>"><%= n[:err_type] || n[:last_status] %></td>
             </tr>
           <% end %>
         </tbody>

@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- Summary page `/nodes/summary` (and `/nodes/summary.json`): number of nodes, up-to-date, outdated, never backed up and failing nodes, counts per group and model, failing nodes with their last error, recent failures, and nodes that logged in with later credentials. Option `summary_up_to_date_days` (@kamahat)
+- Summary page `/nodes/summary` (and `/nodes/summary.json`): number of nodes, up-to-date, outdated, never backed up and failing nodes, counts per group and model, failing nodes with their last error, recent failures, and nodes that logged in with later credentials. The error column falls back to the status when the node has no error message. Option `summary_up_to_date_days` (@kamahat)
 
 ### Changed
 
