@@ -10,8 +10,7 @@ module Oxidized
         # Summary of every node, computed from the nodes in memory: their last
         # run, their statistics and their last error.
         def nodes_summary(nodes, up_to_date_days, now = Time.now.utc)
-          entries = []
-          nodes.each { |node| entries << summary_entry(node) }
+          entries = nodes.map { |node| summary_entry(node) }
           limit = now - (up_to_date_days * 86_400)
           entries.each { |e| e[:up_to_date] = !e[:last_success].nil? && e[:last_success] >= limit }
 

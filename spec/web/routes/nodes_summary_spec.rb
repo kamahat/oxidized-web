@@ -8,8 +8,6 @@ describe Oxidized::API::WebApp do
   end
 
   before do
-    @nodes = mock('Oxidized::Nodes')
-    app.set(:nodes, @nodes)
     app.set(:configuration, {})
 
     t = Time.now.utc
@@ -24,7 +22,8 @@ describe Oxidized::API::WebApp do
     node.stubs(:stats).returns(stats)
     node.stubs(:err_type).returns('Timeout::Error')
     node.stubs(:err_reason).returns('<script>alert(1)</script>')
-    @nodes.stubs(:each).yields(node)
+    # Oxidized::Nodes is an Array of nodes
+    app.set(:nodes, [node])
   end
 
   describe 'get /nodes/summary' do
