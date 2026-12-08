@@ -65,19 +65,21 @@ describe Oxidized::API::Web do
             'url_prefix' => '/api',
             'vhosts' => ['example.com', 'test.com'],
             'hide_node_vars' => %w[enable password],
-            'mtime_from_versions' => true
+            'mtime_from_versions' => true,
+            'summary_up_to_date_days' => 30
           }
         ),
         expected: { addr: '0.0.0.0', port: 3000, uri_prefix: '/api',
                     vhosts: ["example.com", "test.com"],
                     hide_node_vars: %i[enable password],
-                    mtime_from_versions: true },
+                    mtime_from_versions: true, summary_up_to_date_days: 30 },
         description: 'all values provided'
       },
       {
         configuration: Asetus::ConfigStruct.new,
         expected: { addr: '127.0.0.1', port: 8888, uri_prefix: '/',
-                    vhosts: [], hide_node_vars: [], mtime_from_versions: false },
+                    vhosts: [], hide_node_vars: [], mtime_from_versions: false,
+                    summary_up_to_date_days: nil },
         description: 'all default values'
       },
       {
@@ -85,7 +87,8 @@ describe Oxidized::API::Web do
           { 'hide_node_vars' => 'enable' }
         ),
         expected: { addr: '127.0.0.1', port: 8888, uri_prefix: '/',
-                    vhosts: [], hide_node_vars: [], mtime_from_versions: false },
+                    vhosts: [], hide_node_vars: [], mtime_from_versions: false,
+                    summary_up_to_date_days: nil },
         description: 'return an empty list when hide_node_vars not a hash'
       }
     ]
