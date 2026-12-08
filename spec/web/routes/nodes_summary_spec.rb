@@ -8,7 +8,8 @@ describe Oxidized::API::WebApp do
   end
 
   before do
-    app.set(:configuration, {})
+    # Sinatra merges a Hash into an existing Hash setting: reset the key explicitly
+    app.set(:configuration, { summary_up_to_date_days: nil })
 
     t = Time.now.utc
     stats = mock('Oxidized::Node::Stats')
