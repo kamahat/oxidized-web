@@ -9,6 +9,7 @@ module Oxidized
     require 'oxidized/web/helpers/node_list'
     require 'oxidized/web/helpers/output'
     require 'oxidized/web/helpers/stats'
+    require 'oxidized/web/helpers/summary'
     require 'oxidized/web/helpers/url'
     require 'oxidized/web/helpers/versions'
     require 'oxidized/web/routes/nodes'
@@ -19,7 +20,7 @@ module Oxidized
       include SemanticLogger::Loggable
 
       helpers Sinatra::UrlForHelper, Helpers::ConfSearch, Helpers::Formatting, Helpers::NodeList,
-              Helpers::Output, Helpers::Stats, Helpers::Url, Helpers::Versions
+              Helpers::Output, Helpers::Stats, Helpers::Summary, Helpers::Url, Helpers::Versions
       set :public_folder, proc { File.join(root, 'public') }
       # No debug page with backtrace and request headers on errors even when Sinatra
       # runs in development mode (APP_ENV is not set). Errors are logged by

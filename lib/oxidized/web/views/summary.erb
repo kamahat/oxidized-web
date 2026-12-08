@@ -1,0 +1,160 @@
+<% s = @data %>
+<div class="row">
+  <div class="col">
+    <h4><a href="<%= url_for('/nodes') %>">nodes</a> / summary</h4>
+  </div>
+</div>
+
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4" id="summaryCards">
+  <div class="col">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-body-secondary small">Nodes</div>
+      <div class="fs-3" id="summaryTotal"><%= s[:total] %></div>
+    </div></div>
+  </div>
+  <div class="col">
+    <div class="card h-100 border-success"><div class="card-body">
+      <div class="text-body-secondary small">Up to date (&lt; <%= s[:up_to_date_days] %> days)</div>
+      <div class="fs-3 text-success" id="summaryUpToDate"><%= s[:up_to_date] %></div>
+    </div></div>
+  </div>
+  <div class="col">
+    <div class="card h-100 border-warning"><div class="card-body">
+      <div class="text-body-secondary small">Outdated</div>
+      <div class="fs-3 text-warning" id="summaryOutdated"><%= s[:outdated] %></div>
+    </div></div>
+  </div>
+  <div class="col">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-body-secondary small">Never backed up</div>
+      <div class="fs-3" id="summaryNever"><%= s[:never] %></div>
+    </div></div>
+  </div>
+  <div class="col">
+    <div class="card h-100 border-danger"><div class="card-body">
+      <div class="text-body-secondary small">Failing</div>
+      <div class="fs-3 text-danger" id="summaryFailing"><%= s[:failing] %></div>
+    </div></div>
+  </div>
+  <div class="col">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-body-secondary small">Average run time</div>
+      <div class="fs-3"><%= '%.1f' % s[:avg_time] %> s</div>
+      <div class="small text-body-secondary">Last run:
+        <span class="time" epoch="<%= s[:last_run].to_i %>"><%= s[:last_run] || 'never' %></span>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<% { 'Groups' => [:by_group, 'group'], 'Models' => [:by_model, 'model'] }.each do |title, (key, filter)| %>
+  <div class="row mb-4">
+    <div class="col">
+      <h5><%= title %></h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped table-hover summaryTable" id="summary_<%= filter %>">
+          <thead>
+            <tr><th><%= filter.capitalize %></th><th>Nodes</th><th>Up to date</th><th>Failing</th></tr>
+          </thead>
+          <tbody>
+            <% s[key].each do |name, c| %>
+              <tr class="<%= 'danger' if c[:failing].positive? %>">
+                <td><a href="<%= url_for("/nodes/#{filter}/#{url_escape(name)}") %>"><%= name %></a></td>
+                <td><%= c[:total] %></td>
+                <td><%= c[:up_to_date] %></td>
+                <td><%= c[:failing] %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<div class="row mb-4">
+  <div class="col">
+    <h5>Failing nodes</h5>
+    <div class="table-responsive">
+      <table class="table table-sm table-striped table-hover summaryTable" id="summaryFailingNodes">
+        <thead>
+          <tr><th>Name</th><th>Group</th><th>Status</th><th>Since</th><th>Last success</th><th>Error</th></tr>
+        </thead>
+        <tbody>
+          <% s[:failing_nodes].each do |n| %>
+            <tr>
+              <td><a href="<%= url_for("/node/show/#{url_escape(n[:name])}") %>"><%= n[:name] %></a></td>
+              <td><%= n[:group] %></td>
+              <td><%== erb :status_icon, locals: { status: n[:last_status] } %></td>
+              <td class="time" epoch="<%= n[:last_end].to_i %>"><%= n[:last_end] %></td>
+              <td class="time" epoch="<%= n[:last_success].to_i %>"><%= n[:last_success] || 'never' %></td>
+              <td title="<%= n[:err_reason] %>"><%= n[:err_type] %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col">
+    <h5>Recent failures</h5>
+    <div class="table-responsive">
+      <table class="table table-sm table-striped table-hover summaryTable" id="summaryRecentFailures">
+        <thead>
+          <tr><th>Time</th><th>Name</th><th>Group</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <% s[:recent_failures].each do |f| %>
+            <tr>
+              <td class="time" epoch="<%= f[:end].to_i %>"><%= f[:end] %></td>
+              <td><a href="<%= url_for("/node/show/#{url_escape(f[:name])}") %>"><%= f[:name] %></a></td>
+              <td><%= f[:group] %></td>
+              <td><%== erb :status_icon, locals: { status: f[:status] } %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<% unless s[:later_credentials].empty? %>
+  <div class="row mb-4">
+    <div class="col">
+      <h5>Nodes logged in with later credentials</h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped table-hover summaryTable" id="summaryLaterCredentials">
+          <thead>
+            <tr><th>Name</th><th>Group</th><th>Model</th><th>Credentials</th></tr>
+          </thead>
+          <tbody>
+            <% s[:later_credentials].each do |n| %>
+              <tr>
+                <td><a href="<%= url_for("/node/show/#{url_escape(n[:name])}") %>"><%= n[:name] %></a></td>
+                <td><%= n[:group] %></td>
+                <td><%= n[:model] %></td>
+                <td><%= n[:auth_index] + 1 %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<script>
+  $(function() {
+    $('.summaryTable').DataTable({
+      autoWidth: false,
+      /* keep the order computed by the server */
+      order: [],
+      lengthMenu: [10, 20, 50, { label: 'All', value: -1 }],
+      language: {
+        search: 'Filter:',
+      },
+    });
+  });
+</script>

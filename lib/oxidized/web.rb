@@ -83,7 +83,8 @@ module Oxidized
                                     DEFAULT_URI_PREFIX),
           vhosts: configuration.vhosts? || [],
           hide_node_vars: hide_node_vars,
-          mtime_from_versions: configuration.mtime_from_versions? || false
+          mtime_from_versions: configuration.mtime_from_versions? || false,
+          summary_up_to_date_days: configuration.summary_up_to_date_days?
         }
       end
 

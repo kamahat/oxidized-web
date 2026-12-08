@@ -3,6 +3,8 @@ module Oxidized
     module Routes
       # Node list, config search and statistics
       module Nodes
+        DEFAULT_UP_TO_DATE_DAYS = 8
+
         def self.registered(app)
           # :filter can be "group" or "model"
           # URL: /nodes/group/<GroupName>[.json]
@@ -82,6 +84,13 @@ module Oxidized
               @data = @nodes_match
             end
             out :conf_search
+          end
+
+          app.get '/nodes/summary.?:format?' do
+            days = settings.configuration[:summary_up_to_date_days].to_i
+            days = DEFAULT_UP_TO_DATE_DAYS unless days.positive?
+            @data = nodes_summary(nodes, days)
+            out :summary
           end
 
           app.get '/nodes/stats.?:format?' do

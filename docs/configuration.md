@@ -33,6 +33,11 @@ You can set the following parameter:
   The git output caches the data, which increases the speed of subsequent
   calls but consumes more memory.
   (default: `false`)
+- `summary_up_to_date_days`: on the summary page (`/nodes/summary`), a node is
+  up to date when its last successful backup is younger than this number of
+  days (default: `8`). The summary is computed from the nodes in memory; with
+  the `sqlstatus` hook of oxidized, their last runs and statistics survive a
+  restart.
 
 ## Examples
 
